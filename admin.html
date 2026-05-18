@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel - Add2Bag Mega Store</title>
+    <style>
+        /* Shared Dynamic Theme Variables */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --glass-panel: rgba(255, 255, 255, 0.85);
+            --text-color: #1a1a1a;
+            --text-muted: #555;
+            --primary: #0072ff;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --input-bg: rgba(255, 255, 255, 0.7);
+            --input-border: rgba(0, 0, 0, 0.25); 
+            --table-bg: rgba(255, 255, 255, 0.4);
+            --table-header: rgba(255, 255, 255, 0.6);
+            --table-hover: rgba(255, 255, 255, 0.8);
+        }
+        body.dark-mode {
+            --glass-bg: rgba(20, 20, 20, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-panel: rgba(30, 30, 30, 0.85);
+            --text-color: #f8f9fa;
+            --text-muted: #bbb;
+            --primary: #00c6ff;
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --input-bg: rgba(0, 0, 0, 0.5);
+            --input-border: rgba(255, 255, 255, 0.4); 
+            --table-bg: rgba(0, 0, 0, 0.3);
+            --table-header: rgba(0, 0, 0, 0.5);
+            --table-hover: rgba(0, 0, 0, 0.7);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0; padding: 0 20px 40px 20px;
+            color: var(--text-color);
+            background: linear-gradient(-45deg, #f5f7fa, #c3cfe2, #e0c3fc, #8ec5fc);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh; transition: color 0.5s ease;
+        }
+        body.dark-mode { background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1a2a6c); background-size: 400% 400%; animation: gradientBG 15s ease infinite; }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--glass-panel); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            padding: 15px 30px; border-radius: 20px; box-shadow: 0 8px 32px var(--shadow-color);
+            border: 1px solid var(--glass-border); margin: 20px 0; transition: 0.3s;
+        }
+        .header h1 { margin: 0; font-weight: 800; background: -webkit-linear-gradient(45deg, #00c6ff, #0072ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+        
+        #theme-toggle { background: transparent; border: 2px solid var(--text-color); color: var(--text-color); padding: 5px 12px; font-size: 1.2em; border-radius: 20px; box-shadow: none; margin-right: 15px;}
+
+        .tabs { display: flex; gap: 15px; margin-bottom: 25px; justify-content: center; }
+        .tab-btn {
+            background: var(--glass-bg); backdrop-filter: blur(10px);
+            color: var(--text-color); border: 2px solid transparent;
+            padding: 12px 25px; cursor: pointer; font-size: 1.05em; font-weight: 700;
+            border-radius: 30px; transition: all 0.3s ease; box-shadow: 0 4px 15px var(--shadow-color);
+        }
+        .tab-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0, 114, 255, 0.2); }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+            color: white; border-color: rgba(255,255,255,0.3); box-shadow: 0 8px 25px rgba(0, 114, 255, 0.4);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .dashboard-section {
+            background: var(--glass-panel); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            padding: 30px; border-radius: 20px; box-shadow: 0 8px 32px var(--shadow-color);
+            border: 1px solid var(--glass-border); margin-bottom: 30px; transition: 0.3s;
+        }
+        .dashboard-section h2 { margin-top: 0; color: var(--text-color); font-size: 1.4em; margin-bottom: 25px; font-weight: 800;}
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 700; margin-bottom: 8px; color: var(--text-color); font-size: 0.9em; text-transform: uppercase; letter-spacing: 0.5px;}
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 12px; box-sizing: border-box;
+            border: 2px solid var(--input-border); border-radius: 12px;
+            background: var(--input-bg); transition: 0.3s; font-family: inherit;
+            font-weight: 600; color: var(--text-color); outline: none;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--primary); background: var(--glass-panel); box-shadow: 0 0 15px rgba(0, 114, 255, 0.2);
+        }
+
+        button { border: none; padding: 12px 20px; cursor: pointer; border-radius: 10px; font-weight: 700; color: white; transition: 0.3s; font-size: 0.95em; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+        button:active { transform: translateY(1px); }
+        #add-product-btn { background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%); }
+        #cancel-edit-btn { background: #6c757d; display: none; margin-left: 10px; }
+        #logout-btn { background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%); }
+        #generate-report-btn { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white;}
+
+        table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 15px; background: var(--table-bg); border-radius: 15px; overflow: hidden; border: 1px solid var(--glass-border); transition: 0.3s;}
+        th, td { padding: 15px; text-align: left; font-size: 0.95em; border-bottom: 1px solid rgba(128,128,128,0.2); }
+        th { background-color: var(--table-header); font-weight: 800; color: var(--text-color); text-transform: uppercase; font-size: 0.85em; letter-spacing: 0.5px;}
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: var(--table-hover); }
+
+        .btn-activate { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; padding: 8px 12px; font-size: 12px; margin: 2px; border-radius: 8px;}
+        .btn-deactivate { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); color: #111; padding: 8px 12px; font-size: 12px; margin: 2px; border-radius: 8px;}
+        .btn-edit { background: linear-gradient(135deg, #36D1DC 0%, #5B86E5 100%); padding: 8px 12px; font-size: 12px; margin: 2px; border-radius: 8px;}
+        .btn-delete { background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%); padding: 8px 12px; font-size: 12px; margin: 2px; border-radius: 8px;}
+
+        .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-bottom: 25px; }
+        .stat-card {
+            background: var(--glass-bg); backdrop-filter: blur(10px); padding: 25px; border-radius: 20px;
+            box-shadow: 0 8px 32px var(--shadow-color); border: 1px solid var(--glass-border);
+            text-align: center; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden;
+        }
+        .stat-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: linear-gradient(90deg, #00c6ff, #0072ff); }
+        .stat-card:nth-child(2):before { background: linear-gradient(90deg, #11998e, #38ef7d); }
+        .stat-card:nth-child(3):before { background: linear-gradient(90deg, #ff416c, #ff4b2b); }
+        .stat-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 15px 40px rgba(0,0,0,0.2); z-index: 2;}
+        .stat-card h3 { margin: 0 0 15px 0; color: var(--text-muted); font-size: 1.1em; text-transform: uppercase; letter-spacing: 1px; font-weight: 800;}
+        .stat-card .value { font-size: 2.8em; font-weight: 900; color: var(--text-color); text-shadow: 2px 2px 4px var(--shadow-color); }
+
+        .alert-high { color: #11998e; font-weight: 800; background: rgba(17, 153, 142, 0.15); padding: 6px 10px; border-radius: 8px;}
+        .alert-low { color: #ff416c; font-weight: 800; background: rgba(255, 65, 108, 0.15); padding: 6px 10px; border-radius: 8px;}
+        .controls-row { display: flex; gap: 15px; margin-bottom: 20px; align-items: center; }
+
+        input[type="date"] {
+            padding: 10px 15px; border-radius: 10px; border: 2px solid var(--primary);
+            background: var(--input-bg); font-weight: 600; outline: none; color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>⚙️ Admin Control Panel</h1>
+        <div>
+            <button id="theme-toggle">🌙</button>
+            <button id="logout-btn">Sign Out</button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-target="tab-inventory">📦 Inventory</button>
+        <button class="tab-btn" data-target="tab-orders">📝 Orders & Customers</button>
+        <button class="tab-btn" data-target="tab-analytics">📈 Analytics & Reports</button>
+    </div>
+
+    <div id="tab-inventory" class="tab-content active">
+        <div class="dashboard-section">
+            <h2 id="form-title">Add / Edit Product</h2>
+            <div class="analytics-grid" style="grid-template-columns: 1fr 1fr;">
+                <div>
+                    <div class="form-group"><label>Category</label><select id="prod-category"><option value="ELECTRONICS">Electronics</option><option value="CLOTHES">Clothes</option><option value="BOOKS">Books</option><option value="HOME_APPLIANCES">Home Appliances</option><option value="GROCERIES">Groceries</option></select></div>
+                    <div class="form-group"><label>Title / Name</label><input type="text" id="prod-title" required></div>
+                    <div class="form-group"><label>Brand</label><input type="text" id="prod-brand" placeholder="Brand Name (Optional)"></div>
+                    <div class="form-group"><label>Description</label><textarea id="prod-desc" rows="3"></textarea></div>
+                </div>
+                <div>
+                    <div class="form-group"><label>Price (₹)</label><input type="number" id="prod-price" required></div>
+                    <div class="form-group"><label>Quantity (Stock)</label><input type="number" id="prod-qty" required></div>
+                    <div class="form-group"><label>Image URL</label><input type="url" id="prod-image-url"></div>
+                    <button id="add-product-btn">Save Product</button>
+                    <button id="cancel-edit-btn">Cancel Edit</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-section">
+            <h2>Current Inventory</h2>
+            <div class="controls-row">
+                <label style="font-weight:700;">Filter by Category:</label>
+                <select id="admin-category-filter" style="padding: 10px 15px; width: 250px; border-radius: 12px; border: 2px solid var(--primary); background: var(--input-bg); color: var(--text-color); outline: none; font-weight: 600;">
+                    <option value="ALL">All Categories</option><option value="ELECTRONICS">Electronics</option><option value="CLOTHES">Clothes</option><option value="BOOKS">Books</option><option value="HOME_APPLIANCES">Home Appliances</option><option value="GROCERIES">Groceries</option>
+                </select>
+            </div>
+            <table><thead><tr><th>Title</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody id="inventory-table-body"></tbody></table>
+        </div>
+    </div>
+
+    <div id="tab-orders" class="tab-content">
+        <div class="dashboard-section">
+            <h2>👥 Manage Customer Credit Limits</h2>
+            <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Current Credit (₹)</th><th>Action</th></tr></thead>
+                <tbody id="customers-table-body"></tbody>
+            </table>
+        </div>
+        <div class="dashboard-section">
+            <h2>Active Returns / Refunds</h2>
+            <table><thead><tr><th>Date</th><th>Order ID</th><th>Customer</th><th>Reason</th><th>Description</th><th>Status</th></tr></thead><tbody id="returns-table-body"></tbody></table>
+        </div>
+        <div class="dashboard-section">
+            <h2>Recent Orders</h2>
+            <table><thead><tr><th>Date</th><th>Order ID</th><th>Customer</th><th>Amount</th><th>Mode</th><th>Items</th></tr></thead><tbody id="orders-table-body"></tbody></table>
+        </div>
+    </div>
+
+    <div id="tab-analytics" class="tab-content">
+        <div class="controls-row dashboard-section" style="border-left: 5px solid var(--primary);">
+            <strong style="font-size:1.1em;">Generate Report For:</strong>
+            <input type="date" id="report-start-date"> 
+            <span style="font-weight: 800; color: var(--primary);">to</span> 
+            <input type="date" id="report-end-date">
+            <button id="generate-report-btn">Generate Analytics</button>
+        </div>
+
+        <div class="analytics-grid">
+            <div class="stat-card"><h3>Total Revenue</h3><div class="value" id="stat-revenue">₹0</div></div>
+            <div class="stat-card"><h3>Payment Modes</h3><div style="font-size: 1.2em; margin-top: 15px; font-weight: 700;">Cash/Bank: <span id="stat-cash" style="color:#11998e">₹0</span></div><div style="font-size: 1.2em; font-weight: 700; margin-top: 5px;">Credit: <span id="stat-credit" style="color:#ff4b2b">₹0</span></div></div>
+            <div class="stat-card"><h3>Total Orders</h3><div class="value" id="stat-orders-count">0</div></div>
+        </div>
+
+        <div class="dashboard-section">
+            <h2>Category-Wise Sales Revenue</h2>
+            <table><thead><tr><th>Category</th><th>Total Revenue Generated</th></tr></thead><tbody id="category-sales-body"></tbody></table>
+        </div>
+
+        <div class="analytics-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="dashboard-section">
+                <h2>Top 10 Selling Items</h2>
+                <table>
+                    <thead><tr><th>Product Name</th><th>Category</th><th>Brand</th><th>Qty Sold</th><th>Revenue</th></tr></thead>
+                    <tbody id="top-items-body"></tbody>
+                </table>
+            </div>
+            <div class="dashboard-section">
+                <h2>Bottom 10 Selling Items</h2>
+                <table>
+                    <thead><tr><th>Product Name</th><th>Category</th><th>Brand</th><th>Qty Sold</th><th>Revenue</th></tr></thead>
+                    <tbody id="bottom-items-body"></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="dashboard-section"><h2>Top Customers</h2><table><thead><tr><th>Customer Email</th><th>Total Orders</th><th>Total Spent</th></tr></thead><tbody id="top-customers-body"></tbody></table></div>
+
+        <div class="dashboard-section">
+            <h2>Inventory Alerts</h2>
+            <div class="analytics-grid" style="grid-template-columns: 1fr 1fr;">
+                
+                <div style="background: var(--glass-bg); padding: 15px; border-radius: 15px; border: 1px solid var(--glass-border);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="color: #ff416c; margin: 0;">Low Stock (< 15 Units)</h3>
+                        <select id="filter-low-stock" style="padding: 6px 10px; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--input-bg); color: var(--text-color); outline: none; font-size: 0.85em; font-weight: 600;">
+                            <option value="ALL">All Products</option>
+                            <option value="ELECTRONICS">Electronics</option>
+                            <option value="CLOTHES">Clothes</option>
+                            <option value="BOOKS">Books</option>
+                            <option value="HOME_APPLIANCES">Home Appliances</option>
+                            <option value="GROCERIES">Groceries</option>
+                        </select>
+                    </div>
+                    <table>
+                        <thead><tr><th>Product Name</th><th>Category</th><th>Brand</th><th>Current Stock</th></tr></thead>
+                        <tbody id="low-stock-body"></tbody>
+                    </table>
+                </div>
+
+                <div style="background: var(--glass-bg); padding: 15px; border-radius: 15px; border: 1px solid var(--glass-border);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="color: #11998e; margin: 0;">High Stock (> 100 Units)</h3>
+                        <select id="filter-high-stock" style="padding: 6px 10px; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--input-bg); color: var(--text-color); outline: none; font-size: 0.85em; font-weight: 600;">
+                            <option value="ALL">All Products</option>
+                            <option value="ELECTRONICS">Electronics</option>
+                            <option value="CLOTHES">Clothes</option>
+                            <option value="BOOKS">Books</option>
+                            <option value="HOME_APPLIANCES">Home Appliances</option>
+                            <option value="GROCERIES">Groceries</option>
+                        </select>
+                    </div>
+                    <table>
+                        <thead><tr><th>Product Name</th><th>Category</th><th>Brand</th><th>Current Stock</th></tr></thead>
+                        <tbody id="high-stock-body"></tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="admin.js"></script>
+</body>
+</html>
